@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {core,rotation,planQueries,packQuantity,parseProducts} from './refresh-scrappa.mjs';
+const i={unit:'g',group:'meat'};
+assert.equal(planQueries('2026-12-11',core,rotation).length,12);
+assert.equal(packQuantity('국내산 뒷다리살 500g x 2팩',i,'hind').qty,1000);
+assert.equal(packQuantity('돼지 뒷다리살 500g/1kg',i,'hind'),null);
+assert.equal(packQuantity('계란 30구',{unit:'개'},'egg').qty,30);
+assert.equal(packQuantity('감자전분 500g',{unit:'큰술',measure:'평평한 큰술 ≈ 10g'},'starch').qty,50);
+assert.equal(packQuantity('참치캔 100g',{unit:'캔'},'tuna'),null);
+const p={title:'국내산 뒷다리살 500g x 2팩',link:'https://example.com/products/123',product_id:'12345',currency:'KRW',extracted_price:8900,free_delivery:true,delivery_fee:0,source:'판매처',reviews:10,rating:4.8};
+const wrap=(rows)=>({success:true,data:{shopping_results:rows}});
+assert.equal(parseProducts(wrap([p,{...p,product_id:'12346',delivery_fee:3000},{...p,product_id:'12347',title:'브로콜리 뒷다리살 1kg'},{...p,product_id:'12348',title:'돼지 목살 1kg'}]),core[0],i,'2026-12-11T08:00:00.000Z').length,1);
+assert.equal(parseProducts(wrap([{...p,title:'닭다리살 껍질제거 2kg'}]),core[3],i,'2026-12-11T08:00:00.000Z').length,0);
+assert.equal(parseProducts(wrap([{...p,link:'https://example.com/?token=secret'}]),core[0],i,'2026-12-11T08:00:00.000Z').length,0);
+console.log('Scrappa adapter tests: 9 passed');
