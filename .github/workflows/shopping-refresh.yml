@@ -11,17 +11,25 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify shopping provider parser
+        run: node server/test-scrappa.mjs
       - name: Fetch approved merchant data
         env:
+          SCRAPPA_API_KEY: ${{ secrets.SCRAPPA_API_KEY }}
           SHOP_FEED_URL: ${{ secrets.SHOP_FEED_URL }}
           SHOP_FEED_TOKEN: ${{ secrets.SHOP_FEED_TOKEN }}
-        run: node server/refresh-shopping.mjs
+        run: |
+          if [ -n "$SCRAPPA_API_KEY" ]; then
+            node server/refresh-scrappa.mjs
+          else
+            node server/refresh-shopping.mjs
+          fi
       - name: Commit public data only
         run: |
           git add -- public/api/shopping/offers.json
