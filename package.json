@@ -1,0 +1,15 @@
+{
+  "name": "dietmate-neis-server",
+  "private": true,
+  "version": "4.0.0",
+  "scripts": {
+    "test": "node --test server/test-worker.mjs && node source/test_engine.js && node --test server/test-static.mjs",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "secret": "wrangler secret put NEIS_API_KEY",
+    "refresh:static": "node server/refresh-static.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
