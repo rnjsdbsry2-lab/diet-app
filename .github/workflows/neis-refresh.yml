@@ -1,0 +1,32 @@
+name: Refresh public NEIS snapshots
+on:
+  schedule:
+    - cron: '23 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: neis-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Update NEIS snapshots
+        env:
+          NEIS_API_KEY: ${{ secrets.NEIS_API_KEY }}
+        run: node server/refresh-static.mjs
+      - name: Save snapshots only
+        run: |
+          git add -- public/api/menus/
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Refresh NEIS meal snapshots'
+            git push
+          fi
